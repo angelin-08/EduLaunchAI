@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EduLaunchAI — Student Decision Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<style>
+/* =====================================================
+   DESIGN SYSTEM — Deep Navy Fintech x Neon Accent
+   ===================================================== */
+:root {
+  --bg-base:       #060b18;
+  --bg-card:       #0d1529;
+  --bg-card2:      #111d36;
+  --border:        rgba(99,179,237,0.10);
+  --border-glow:   rgba(99,179,237,0.30);
+  --accent:        #38bdf8;
+  --accent2:       #818cf8;
+  --accent3:       #34d399;
+  --danger:        #f87171;
+  --warn:          #fbbf24;
+  --text-primary:  #e2eaf8;
+  --text-muted:    #5c7399;
+  --text-dim:      #3a4f72;
+  --green:         #34d399;
+  --yellow:        #fbbf24;
+  --red:           #f87171;
+  --font-display:  'Syne', sans-serif;
+  --font-body:     'DM Sans', sans-serif;
+  --radius:        16px;
+  --shadow:        0 8px 32px rgba(0,0,0,0.45);
+  --glow-accent:   0 0 24px rgba(56,189,248,0.18);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 15px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BACKGROUND MESH ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 15% 0%, rgba(56,189,248,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 60% at 90% 100%, rgba(129,140,248,0.07) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(52,211,153,0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* ── NOISE OVERLAY ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* ── LAYOUT ── */
+.wrapper { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 0 24px 60px; }
+
+/* ── HEADER ── */
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 28px 0 24px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-area { display: flex; align-items: center; gap: 14px; }
+.logo-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; box-shadow: var(--glow-accent);
+}
+.logo-text h1 {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 800;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; line-height: 1;
+}
+.logo-text span { font-size: 11px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+.header-badge {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(56,189,248,0.06); border: 1px solid var(--border-glow);
+  border-radius: 100px; padding: 6px 14px; font-size: 12px; color: var(--accent);
+}
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+
+/* ── MAIN GRID ── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 24px;
+  margin-top: 28px;
+  align-items: start;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.card:hover { border-color: var(--border-glow); box-shadow: var(--shadow), var(--glow-accent); }
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 20px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title .icon { font-size: 16px; }
+
+/* ── INPUT PANEL ── */
+.input-panel { display: flex; flex-direction: column; gap: 16px; }
+
+.field-group { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 12px; color: var(--text-muted); font-weight: 500; letter-spacing: 0.04em; }
+
+.field-input {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 11px 14px;
+  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+  outline: none; width: 100%;
+}
+.field-input:focus {
+  border-color: var(--accent);
+  background: rgba(56,189,248,0.05);
+  box-shadow: 0 0 0 3px rgba(56,189,248,0.08);
+}
+.field-input::placeholder { color: var(--text-dim); }
+
+/* Slider */
+.slider-row { display: flex; align-items: center; gap: 12px; }
+.slider {
+  -webkit-appearance: none; appearance: none;
+  flex: 1; height: 4px; border-radius: 99px;
+  background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--val,50%), rgba(255,255,255,0.08) var(--val,50%), rgba(255,255,255,0.08) 100%);
+  outline: none; cursor: pointer;
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); border: 3px solid var(--bg-card);
+  box-shadow: 0 0 10px rgba(56,189,248,0.5);
+  cursor: pointer; transition: transform 0.2s;
+}
+.slider::-webkit-slider-thumb:hover { transform: scale(1.25); }
+.slider-val {
+  min-width: 28px; text-align: center;
+  font-family: var(--font-display); font-size: 16px; font-weight: 700;
+  color: var(--accent);
+}
+
+/* Analyze Button */
+.btn-analyze {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #060b18; border: none; border-radius: 12px;
+  font-family: var(--font-display); font-size: 14px; font-weight: 800;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  cursor: pointer; position: relative; overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(56,189,248,0.3);
+  margin-top: 8px;
+}
+.btn-analyze:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(56,189,248,0.45); }
+.btn-analyze:active { transform: translateY(0); }
+.btn-analyze::after {
+  content: '';
+  position: absolute; top: -50%; left: -100%;
+  width: 60%; height: 200%;
+  background: rgba(255,255,255,0.15);
+  transform: skewX(-20deg);
+  transition: left 0.5s;
+}
+.btn-analyze:hover::after { left: 150%; }
+.btn-spinner { display: none; }
+
+/* ── RIGHT COLUMN ── */
+.results-col { display: flex; flex-direction: column; gap: 20px; }
+
+/* KPI ROW */
+.kpi-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  display: flex; flex-direction: column; gap: 6px;
+  transition: all 0.3s; position: relative; overflow: hidden;
+}
+.kpi-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--accent-color, linear-gradient(90deg, var(--accent), var(--accent2)));
+}
+.kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.kpi-value {
+  font-family: var(--font-display); font-size: 28px; font-weight: 800;
+  background: linear-gradient(90deg, var(--kpi-c1, var(--accent)), var(--kpi-c2, var(--accent2)));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.kpi-sub { font-size: 12px; color: var(--text-muted); }
+
+/* RESULTS CARDS GRID */
+.results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+/* ── RISK METER ── */
+.risk-meter { margin: 12px 0; }
+.risk-bar-bg { height: 10px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; }
+.risk-bar-fill {
+  height: 100%; border-radius: 99px;
+  background: var(--bar-color, var(--accent));
+  box-shadow: 0 0 10px var(--bar-color, var(--accent));
+  transition: width 0.8s cubic-bezier(.22,.97,.52,1.43);
+  width: 0%;
+}
+.risk-score-display {
+  display: flex; justify-content: space-between; align-items: center; margin-top: 10px;
+}
+.risk-score-num {
+  font-family: var(--font-display); font-size: 40px; font-weight: 800;
+  color: var(--score-color, var(--accent));
+  text-shadow: 0 0 20px var(--score-color, rgba(56,189,248,0.4));
+}
+.risk-level-badge {
+  padding: 5px 14px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  background: rgba(0,0,0,0.3); border: 1px solid var(--badge-color, var(--accent));
+  color: var(--badge-color, var(--accent));
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+
+/* ── LOAN CARD ── */
+.loan-reco {
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(0,0,0,0.2); border-radius: 12px; padding: 14px;
+  margin: 12px 0; border: 1px solid var(--border);
+}
+.loan-icon { font-size: 28px; }
+.loan-text .loan-status {
+  font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--loan-c, var(--green));
+}
+.loan-text .loan-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.loan-range {
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(255,255,255,0.03); border-radius: 10px; padding: 10px 14px; margin-top: 4px;
+}
+.loan-range-label { font-size: 12px; color: var(--text-muted); }
+.loan-range-val { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--text-primary); }
+
+/* ── FUTURE SIM ── */
+.future-chart { margin-top: 12px; }
+.year-row {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  opacity: 0; transform: translateX(-10px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+.year-row.visible { opacity: 1; transform: translateX(0); }
+.year-label { font-size: 11px; color: var(--text-muted); min-width: 36px; }
+.year-bar-wrap { flex: 1; height: 22px; background: rgba(255,255,255,0.04); border-radius: 6px; overflow: hidden; position: relative; }
+.year-bar {
+  height: 100%; border-radius: 6px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: flex-end; padding-right: 8px;
+  font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.8);
+  transition: width 0.9s cubic-bezier(.22,.97,.52,1.43);
+  width: 0%;
+}
+.emi-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.25);
+  border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--red); margin-top: 4px;
+}
+.savings-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.25);
+  border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--green); margin-top: 4px; margin-left: 8px;
+}
+
+/* ── AI ASSISTANT ── */
+.ai-card { grid-column: 1 / -1; }
+.chat-area {
+  background: rgba(0,0,0,0.25); border-radius: 12px; padding: 20px;
+  min-height: 120px; border: 1px solid var(--border); margin-top: 4px;
+  position: relative; overflow: hidden;
+}
+.chat-placeholder { color: var(--text-dim); font-size: 13px; font-style: italic; }
+.ai-response { display: none; }
+.ai-section { margin-bottom: 14px; }
+.ai-section:last-child { margin-bottom: 0; }
+.ai-section-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--accent); margin-bottom: 4px;
+}
+.ai-section-body { font-size: 13px; color: var(--text-primary); line-height: 1.65; }
+
+/* Typing animation */
+.typing-dot { display: inline-block; animation: typing 1.4s infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing { 0%,80%,100% { transform:scale(0); opacity:0.3; } 40% { transform:scale(1); opacity:1; } }
+
+/* ── LOADING OVERLAY ── */
+.loading-overlay {
+  display: none; position: fixed; inset: 0; z-index: 999;
+  background: rgba(6,11,24,0.85); backdrop-filter: blur(6px);
+  flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+}
+.loading-overlay.active { display: flex; }
+.loader-ring {
+  width: 60px; height: 60px; border-radius: 50%;
+  border: 3px solid rgba(56,189,248,0.15);
+  border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-text {
+  font-family: var(--font-display); font-size: 16px; color: var(--accent);
+  animation: fadetext 1.5s ease-in-out infinite alternate;
+}
+@keyframes fadetext { from { opacity:0.4; } to { opacity:1; } }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 200px; color: var(--text-dim); gap: 10px; text-align: center;
+}
+.empty-state .es-icon { font-size: 36px; opacity: 0.3; }
+.empty-state p { font-size: 13px; max-width: 200px; line-height: 1.5; }
+
+/* ── ROI CARD SPECIFIC ── */
+.roi-status-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border-radius: 10px; font-size: 14px; font-weight: 700;
+  margin-top: 12px; border: 1px solid var(--roi-border, var(--border));
+  color: var(--roi-color, var(--text-muted));
+  background: var(--roi-bg, rgba(255,255,255,0.03));
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeInUp {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.animate-in { animation: fadeInUp 0.5s ease forwards; }
+.card { opacity: 0; animation: fadeInUp 0.6s ease forwards; }
+.card:nth-child(1) { animation-delay:0.05s; }
+.card:nth-child(2) { animation-delay:0.10s; }
+.card:nth-child(3) { animation-delay:0.15s; }
+.card:nth-child(4) { animation-delay:0.20s; }
+.card:nth-child(5) { animation-delay:0.25s; }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 4px 0 16px; }
+
+/* ── TOOLTIP PILL ── */
+.info-pill {
+  font-size: 10px; padding: 2px 8px; border-radius: 99px;
+  background: rgba(56,189,248,0.08); color: var(--accent);
+  border: 1px solid rgba(56,189,248,0.15);
+}
+
+/* ── ROI PAYBACK ── */
+.payback-visual { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.payback-pip {
+  width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; font-size: 10px;
+  color: var(--text-dim); transition: all 0.3s;
+}
+.payback-pip.filled {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-color: transparent; color: #060b18; font-weight: 700;
+  box-shadow: 0 2px 8px rgba(56,189,248,0.3);
+}
+
+/* ── RESPONSIVENESS ── */
+@media (max-width: 1100px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .results-grid { grid-template-columns: 1fr; }
+  .kpi-row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .kpi-row { grid-template-columns: 1fr; }
+  .ai-card { grid-column: 1; }
+}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loader-ring"></div>
+  <div class="loader-text" id="loaderText">Running intelligence engine…</div>
+</div>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-area">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">
+        <h1>EduLaunchAI</h1>
+        <span>Student Decision &amp; Loan Intelligence Platform</span>
+      </div>
+    </div>
+    <div class="header-badge">
+      <div class="status-dot"></div>
+      AI Engine Active
+    </div>
+  </header>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- LEFT: INPUT PANEL -->
+    <div class="card input-panel">
+      <div class="card-title"><span class="icon">⚙️</span> Student Profile</div>
+
+      <div class="field-group">
+        <label class="field-label" for="courseName">Course Name</label>
+        <input id="courseName" class="field-input" type="text" placeholder="e.g. B.Tech Computer Science" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="courseCost">Course Cost (₹)</label>
+        <input id="courseCost" class="field-input" type="number" placeholder="e.g. 800000" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="expectedSalary">Expected Annual Salary (₹)</label>
+        <input id="expectedSalary" class="field-input" type="number" placeholder="e.g. 600000" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="gpa">GPA (out of 10)</label>
+        <input id="gpa" class="field-input" type="number" step="0.1" min="0" max="10" placeholder="e.g. 7.5" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Skill Level
+          <span style="color:var(--text-dim);">(1 = beginner · 10 = expert)</span>
+        </label>
+        <div class="slider-row">
+          <input id="skillSlider" class="slider" type="range" min="1" max="10" value="5" oninput="updateSlider(this)" />
+          <div class="slider-val" id="skillVal">5</div>
+        </div>
+      </div>
+
+      <button class="btn-analyze" onclick="runAnalysis()">
+        ⚡ Analyze Now
+      </button>
+
+      <div style="margin-top:16px; padding:14px; background:rgba(56,189,248,0.04); border:1px solid var(--border); border-radius:12px;">
+        <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">How it works</div>
+        <div style="font-size:12px; color:var(--text-dim); line-height:1.7;">
+          EduLaunchAI evaluates your academic &amp; financial profile using a multi-factor model to generate your EduScore, ROI forecast, and personalised loan guidance.
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: RESULTS COLUMN -->
+    <div class="results-col" id="resultsCol">
+
+      <!-- EMPTY STATE (shown before analysis) -->
+      <div class="card" id="emptyCard">
+        <div class="empty-state">
+          <div class="es-icon">🚀</div>
+          <p>Fill your student profile and click <strong>Analyze Now</strong> to generate your intelligence report.</p>
+        </div>
+      </div>
+
+      <!-- RESULTS (hidden until analysis) -->
+      <div id="resultsContent" style="display:none; display:flex; flex-direction:column; gap:20px;">
+
+        <!-- KPI ROW -->
+        <div class="kpi-row">
+          <div class="kpi-card" style="--accent-color: linear-gradient(90deg, var(--accent), var(--accent2));">
+            <div class="kpi-label">Payback Period</div>
+            <div class="kpi-value" id="kpiPayback" style="--kpi-c1:var(--accent); --kpi-c2:var(--accent2);">—</div>
+            <div class="kpi-sub">Years to repay loan</div>
+          </div>
+          <div class="kpi-card" style="--accent-color: linear-gradient(90deg, var(--accent3), #0d9488);">
+            <div class="kpi-label">EduScore</div>
+            <div class="kpi-value" id="kpiScore" style="--kpi-c1:var(--accent3); --kpi-c2:#0d9488;">—</div>
+            <div class="kpi-sub">Risk intelligence score</div>
+          </div>
+          <div class="kpi-card" style="--accent-color: linear-gradient(90deg, var(--accent2), #c4b5fd);">
+            <div class="kpi-label">Loan Verdict</div>
+            <div class="kpi-value" id="kpiVerdict" style="--kpi-c1:var(--accent2); --kpi-c2:#c4b5fd; font-size:18px; padding-top:4px;">—</div>
+            <div class="kpi-sub">Overall recommendation</div>
+          </div>
+        </div>
+
+        <!-- RESULTS 2×2 GRID -->
+        <div class="results-grid">
+
+          <!-- ROI CARD -->
+          <div class="card" id="roiCard">
+            <div class="card-title"><span class="icon">📊</span> ROI Analysis</div>
+            <div id="roiContent"></div>
+          </div>
+
+          <!-- RISK CARD -->
+          <div class="card" id="riskCard">
+            <div class="card-title"><span class="icon">📉</span> EduScore Risk Engine</div>
+            <div id="riskContent"></div>
+          </div>
+
+          <!-- LOAN CARD -->
+          <div class="card" id="loanCard">
+            <div class="card-title"><span class="icon">💳</span> Loan Intelligence</div>
+            <div id="loanContent"></div>
+          </div>
+
+          <!-- FUTURE SIM CARD -->
+          <div class="card" id="futureCard">
+            <div class="card-title"><span class="icon">🔮</span> Future Simulator</div>
+            <div id="futureContent"></div>
+          </div>
+
+        </div><!-- /results-grid -->
+
+        <!-- AI ASSISTANT CARD -->
+        <div class="card ai-card">
+          <div class="card-title"><span class="icon">🤖</span> AI Insight Assistant</div>
+          <div class="chat-area">
+            <div class="chat-placeholder" id="chatPlaceholder">
+              <span class="typing-dot">●</span>
+              <span class="typing-dot">●</span>
+              <span class="typing-dot">●</span>
+              &nbsp; Generating your personalised AI report…
+            </div>
+            <div class="ai-response" id="aiResponse"></div>
+          </div>
+        </div>
+
+      </div><!-- /resultsContent -->
+
+    </div><!-- /results-col -->
+
+  </div><!-- /main-grid -->
+
+</div><!-- /wrapper -->
+
+<script>
+/* =====================================================
+   EDULAUNCHAI — INTELLIGENCE ENGINE
+   ===================================================== */
+
+// ── Slider live update ──
+function updateSlider(el) {
+  const val = el.value;
+  document.getElementById('skillVal').textContent = val;
+  const pct = ((val - 1) / 9) * 100;
+  el.style.setProperty('--val', pct + '%');
+}
+// Init slider track
+updateSlider(document.getElementById('skillSlider'));
+
+// ── Loading messages ──
+const LOADER_MSGS = [
+  'Running intelligence engine…',
+  'Evaluating risk parameters…',
+  'Computing ROI projections…',
+  'Training loan model…',
+  'Generating AI insights…',
+];
+
+// ── MAIN ANALYSIS FUNCTION ──
+async function runAnalysis() {
+  // Gather inputs
+  const courseName    = document.getElementById('courseName').value.trim() || 'Your Course';
+  const courseCost    = parseFloat(document.getElementById('courseCost').value) || 0;
+  const expectedSal   = parseFloat(document.getElementById('expectedSalary').value) || 0;
+  const gpa           = parseFloat(document.getElementById('gpa').value) || 0;
+  const skillLevel    = parseInt(document.getElementById('skillSlider').value) || 5;
+
+  // Basic validation
+  if (courseCost <= 0 || expectedSal <= 0 || gpa <= 0) {
+    alert('Please fill in Course Cost, Expected Salary, and GPA to run the analysis.');
+    return;
+  }
+
+  // Show loader
+  showLoader();
+
+  // Simulate processing delay (fintech feel)
+  await delay(2200);
+
+  // Compute everything
+  const data = computeIntelligence({ courseName, courseCost, expectedSal, gpa, skillLevel });
+
+  // Render
+  renderResults(data);
+
+  hideLoader();
+}
+
+// ── COMPUTE ENGINE ──
+function computeIntelligence({ courseName, courseCost, expectedSal, gpa, skillLevel }) {
+
+  /* --- ROI CALCULATOR ---
+     Payback period = Course Cost / (Monthly Salary savings after living expenses)
+     Assume 50% of monthly salary goes to essentials; rest available for loan/savings
+  */
+  const monthlySal = expectedSal / 12;
+  const monthlyDisposable = monthlySal * 0.50;          // 50% disposable income
+  const paybackMonths = courseCost / monthlyDisposable;
+  const paybackYears  = paybackMonths / 12;
+
+  let roiStatus, roiColor, roiEmoji;
+  if (paybackYears <= 3)       { roiStatus = 'Strong';   roiColor = '#34d399'; roiEmoji = '🚀'; }
+  else if (paybackYears <= 6)  { roiStatus = 'Moderate'; roiColor = '#fbbf24'; roiEmoji = '⚖️'; }
+  else                         { roiStatus = 'Weak';     roiColor = '#f87171'; roiEmoji = '⚠️'; }
+
+  /* --- RISK ENGINE (EduScore Lite) ---
+     Score out of 10 based on:
+     - GPA factor (max 3.5 pts): normalized GPA / 10 * 3.5
+     - Skill factor (max 3 pts): skillLevel / 10 * 3
+     - Cost/Salary ratio factor (max 3.5 pts): lower ratio = higher pts
+       ratio = courseCost / expectedSalary (ideal < 1, risky > 3)
+  */
+  const gpaFactor   = Math.min(gpa / 10, 1) * 3.5;
+  const skillFactor = (skillLevel / 10) * 3;
+
+  const costRatio   = courseCost / expectedSal;
+  let costFactor;
+  if (costRatio <= 0.5)       costFactor = 3.5;
+  else if (costRatio <= 1)    costFactor = 2.8;
+  else if (costRatio <= 2)    costFactor = 1.8;
+  else if (costRatio <= 3)    costFactor = 0.9;
+  else                        costFactor = 0.2;
+
+  const rawScore = gpaFactor + skillFactor + costFactor;
+  const eduScore = Math.min(Math.max(rawScore, 0), 10);
+  const eduScoreRounded = Math.round(eduScore * 10) / 10;
+
+  let riskLevel, riskColor, riskEmoji;
+  if (eduScore >= 6.5)        { riskLevel = 'Low';    riskColor = '#34d399'; riskEmoji = '🟢'; }
+  else if (eduScore >= 3.5)   { riskLevel = 'Medium'; riskColor = '#fbbf24'; riskEmoji = '🟡'; }
+  else                        { riskLevel = 'High';   riskColor = '#f87171'; riskEmoji = '🔴'; }
+
+  /* --- LOAN RECOMMENDATION ENGINE ---
+     Based on risk level + ROI status
+  */
+  let loanStatus, loanDesc, loanIcon, loanColor, eligibility, loanMin, loanMax;
+  const maxLoan = Math.min(courseCost, expectedSal * 5);
+
+  if (riskLevel === 'Low' && roiStatus === 'Strong') {
+    loanStatus = 'Safe to Proceed';  loanIcon = '✅'; loanColor = '#34d399';
+    loanDesc = 'Strong financials — high approval confidence.';
+    eligibility = 'High';
+    loanMin = courseCost * 0.60; loanMax = courseCost * 0.90;
+  } else if (riskLevel === 'High' || roiStatus === 'Weak') {
+    loanStatus = 'Not Recommended'; loanIcon = '🚫'; loanColor = '#f87171';
+    loanDesc = 'Risk factors too high — explore scholarships first.';
+    eligibility = 'Low';
+    loanMin = 0; loanMax = courseCost * 0.40;
+  } else {
+    loanStatus = 'Proceed with Caution'; loanIcon = '⚠️'; loanColor = '#fbbf24';
+    loanDesc = 'Moderate risk — negotiate better terms before signing.';
+    eligibility = 'Moderate';
+    loanMin = courseCost * 0.40; loanMax = courseCost * 0.70;
+  }
+
+  /* --- FUTURE SIMULATOR ---
+     5-year salary growth (assume 10-15% annual hike based on skill level)
+     EMI = loan / 60 months + interest approx
+  */
+  const growthRate = 0.10 + (skillLevel / 10) * 0.07;  // 10–17% annual growth
+  const salaryByYear = [];
+  for (let i = 1; i <= 5; i++) {
+    salaryByYear.push(expectedSal * Math.pow(1 + growthRate, i));
+  }
+  const loanTaken = (loanMin + loanMax) / 2 || 0;
+  const emi = loanTaken > 0 ? (loanTaken * 1.12) / 60 : 0;  // 12% interest, 5yr tenure
+  const yr1Savings = (salaryByYear[0] * 0.35) - (emi * 12);  // 35% savings rate
+
+  return {
+    courseName, courseCost, expectedSal, gpa, skillLevel,
+    paybackYears, roiStatus, roiColor, roiEmoji,
+    eduScore: eduScoreRounded, riskLevel, riskColor, riskEmoji,
+    loanStatus, loanIcon, loanColor, loanDesc, eligibility, loanMin, loanMax,
+    salaryByYear, emi, yr1Savings, growthRate, costRatio, monthlySal,
+    monthlyDisposable
+  };
+}
+
+// ── RENDER RESULTS ──
+function renderResults(d) {
+  // Show results section
+  document.getElementById('emptyCard').style.display = 'none';
+  const rc = document.getElementById('resultsContent');
+  rc.style.display = 'flex';
+
+  // KPIs
+  document.getElementById('kpiPayback').textContent = d.paybackYears.toFixed(1) + 'y';
+  document.getElementById('kpiScore').textContent   = d.eduScore.toFixed(1);
+  document.getElementById('kpiVerdict').textContent  = d.loanStatus.split(' ')[0];
+
+  // ROI CARD
+  const paybackPips = renderPaybackPips(d.paybackYears);
+  document.getElementById('roiContent').innerHTML = `
+    <div style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">
+      Loan recovery timeline based on your expected income
+    </div>
+    <div style="font-size:26px; font-family:var(--font-display); font-weight:800; color:var(--text-primary);">
+      ${d.paybackYears.toFixed(1)} <span style="font-size:14px; color:var(--text-muted);">years</span>
+    </div>
+    <div class="payback-visual">${paybackPips}</div>
+    <div class="roi-status-badge" style="--roi-color:${d.roiColor}; --roi-border:${d.roiColor}40; --roi-bg:${d.roiColor}12;">
+      ${d.roiEmoji} ROI Status: ${d.roiStatus}
+    </div>
+    <div style="margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:10px; border:1px solid var(--border);">
+        <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em;">Monthly Disposable</div>
+        <div style="font-family:var(--font-display); font-size:14px; font-weight:700; color:var(--accent); margin-top:4px;">${fmt(d.monthlyDisposable)}</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.03); border-radius:10px; padding:10px; border:1px solid var(--border);">
+        <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em;">Cost/Salary Ratio</div>
+        <div style="font-family:var(--font-display); font-size:14px; font-weight:700; color:var(--text-primary); margin-top:4px;">${d.costRatio.toFixed(2)}×</div>
+      </div>
+    </div>
+  `;
+
+  // RISK CARD
+  const barWidth = (d.eduScore / 10) * 100;
+  document.getElementById('riskContent').innerHTML = `
+    <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+      Multi-factor academic &amp; financial risk assessment
+    </div>
+    <div class="risk-meter">
+      <div class="risk-bar-bg">
+        <div class="risk-bar-fill" id="riskBarFill" style="--bar-color:${d.riskColor}; width:0%"></div>
+      </div>
+      <div class="risk-score-display">
+        <div>
+          <div style="font-size:10px; color:var(--text-muted); margin-bottom:2px; text-transform:uppercase; letter-spacing:0.06em;">EduScore</div>
+          <div class="risk-score-num" id="riskScoreNum" style="--score-color:${d.riskColor};">0</div>
+          <div style="font-size:10px; color:var(--text-dim);">out of 10.0</div>
+        </div>
+        <div class="risk-level-badge" style="--badge-color:${d.riskColor};">
+          ${d.riskEmoji} ${d.riskLevel} Risk
+        </div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+      ${scoreBreakdownPill('GPA Factor', ((Math.min(d.gpa/10,1)*3.5).toFixed(1)), '3.5')}
+      ${scoreBreakdownPill('Skill Factor', ((d.skillLevel/10*3).toFixed(1)), '3.0')}
+      ${scoreBreakdownPill('Cost Factor', (Math.min(Math.max(d.eduScore - Math.min(d.gpa/10,1)*3.5 - d.skillLevel/10*3, 0), 3.5).toFixed(1)), '3.5')}
+    </div>
+  `;
+
+  // Animate risk bar after DOM update
+  setTimeout(() => {
+    document.getElementById('riskBarFill').style.width = barWidth + '%';
+    animateNumber('riskScoreNum', 0, d.eduScore, 800);
+  }, 100);
+
+  // LOAN CARD
+  document.getElementById('loanContent').innerHTML = `
+    <div class="loan-reco">
+      <div class="loan-icon">${d.loanIcon}</div>
+      <div class="loan-text">
+        <div class="loan-status" style="--loan-c:${d.loanColor};">${d.loanStatus}</div>
+        <div class="loan-desc">${d.loanDesc}</div>
+      </div>
+    </div>
+    <div class="loan-range">
+      <div><div class="loan-range-label">Eligibility</div><div class="loan-range-val" style="color:${d.loanColor};">${d.eligibility}</div></div>
+      <div style="text-align:right;"><div class="loan-range-label">Suggested Range</div><div class="loan-range-val">${d.loanMin > 0 ? fmt(d.loanMin)+' – '+fmt(d.loanMax) : 'N/A'}</div></div>
+    </div>
+    ${d.emi > 0 ? `
+    <div style="margin-top:12px; background:rgba(255,255,255,0.03); border-radius:10px; padding:12px; border:1px solid var(--border);">
+      <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px;">Estimated EMI (60 months @ 12%)</div>
+      <div style="font-family:var(--font-display); font-size:20px; font-weight:800; color:var(--red);">${fmt(d.emi)}<span style="font-size:12px; color:var(--text-muted); font-weight:400;">/mo</span></div>
+    </div>` : ''}
+  `;
+
+  // FUTURE SIM CARD
+  const maxSal = Math.max(...d.salaryByYear);
+  const yearBars = d.salaryByYear.map((sal, i) => `
+    <div class="year-row" id="yr${i}">
+      <div class="year-label">Yr ${i+1}</div>
+      <div class="year-bar-wrap">
+        <div class="year-bar" id="yb${i}" data-width="${(sal/maxSal*100).toFixed(1)}">
+          ${fmt(sal)}
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('futureContent').innerHTML = `
+    <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+      Growth projection at <strong style="color:var(--accent);">${(d.growthRate*100).toFixed(0)}%</strong> annual salary hike
+    </div>
+    <div class="future-chart">${yearBars}</div>
+    <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;">
+      ${d.emi > 0 ? `<div class="emi-chip">💸 EMI ${fmt(d.emi)}/mo</div>` : ''}
+      ${d.yr1Savings > 0 ? `<div class="savings-chip">💰 Yr1 Savings ~${fmt(d.yr1Savings)}</div>` : '<div class="emi-chip">⚠️ Yr1 savings may be negative</div>'}
+    </div>
+  `;
+
+  // Animate year bars
+  d.salaryByYear.forEach((_, i) => {
+    setTimeout(() => {
+      const row = document.getElementById('yr' + i);
+      const bar = document.getElementById('yb' + i);
+      if (row) { row.classList.add('visible'); }
+      if (bar)  { setTimeout(() => bar.style.width = bar.dataset.width + '%', 100); }
+    }, 200 + i * 130);
+  });
+
+  // AI ASSISTANT
+  generateAIInsight(d);
+}
+
+// ── AI INSIGHT GENERATOR ──
+function generateAIInsight(d) {
+  const placeholder = document.getElementById('chatPlaceholder');
+  const aiResponse  = document.getElementById('aiResponse');
+  placeholder.style.display = 'flex';
+  aiResponse.style.display  = 'none';
+
+  // Simulate AI thinking delay
+  setTimeout(() => {
+    const courseInsight = generateCourseInsight(d);
+    const roiInsight    = generateROIInsight(d);
+    const riskInsight   = generateRiskInsight(d);
+    const loanInsight   = generateLoanInsight(d);
+    const suggestions   = generateSuggestions(d);
+
+    const html = `
+      <div class="ai-section">
+        <div class="ai-section-label">🎓 Course Insight</div>
+        <div class="ai-section-body">${courseInsight}</div>
+      </div>
+      <div class="ai-section">
+        <div class="ai-section-label">💰 ROI Assessment</div>
+        <div class="ai-section-body">${roiInsight}</div>
+      </div>
+      <div class="ai-section">
+        <div class="ai-section-label">📊 Risk Overview</div>
+        <div class="ai-section-body">${riskInsight}</div>
+      </div>
+      <div class="ai-section">
+        <div class="ai-section-label">💳 Loan Advice</div>
+        <div class="ai-section-body">${loanInsight}</div>
+      </div>
+      <div class="ai-section">
+        <div class="ai-section-label">🧠 Actionable Suggestions</div>
+        <div class="ai-section-body">${suggestions}</div>
+      </div>
+    `;
+
+    placeholder.style.display = 'none';
+    aiResponse.style.display  = 'block';
+    aiResponse.innerHTML = html;
+  }, 600);
+}
+
+function generateCourseInsight(d) {
+  const costFmt = fmt(d.courseCost);
+  const salFmt  = fmt(d.expectedSal);
+  const suffix  = d.costRatio < 1
+    ? `The course-to-salary cost ratio of <strong>${d.costRatio.toFixed(2)}×</strong> is excellent — indicating strong market alignment.`
+    : d.costRatio < 2
+    ? `The cost-to-salary ratio of <strong>${d.costRatio.toFixed(2)}×</strong> is within acceptable limits but worth monitoring.`
+    : `The cost-to-salary ratio of <strong>${d.costRatio.toFixed(2)}×</strong> is elevated — consider negotiating course fees or seeking alternatives.`;
+  return `Your investment in <strong>${d.courseName}</strong> amounts to <strong>${costFmt}</strong> targeting a <strong>${salFmt}</strong> annual salary. ${suffix}`;
+}
+
+function generateROIInsight(d) {
+  const map = {
+    Strong:   `At ${d.paybackYears.toFixed(1)} years, your return on investment is classified as <strong style="color:#34d399;">Strong</strong>. You should fully recover your education costs comfortably within 3 years — an outstanding result. This puts you in the top tier of education investment decisions.`,
+    Moderate: `Your payback period of ${d.paybackYears.toFixed(1)} years falls in the <strong style="color:#fbbf24;">Moderate</strong> ROI band. While the investment is defensible, optimising for early career promotions or upskilling can reduce this timeline significantly.`,
+    Weak:     `A payback window of ${d.paybackYears.toFixed(1)} years signals a <strong style="color:#f87171;">Weak</strong> ROI profile. We strongly recommend exploring scholarship options, negotiating tuition fees, or targeting higher-paying career pathways before committing to full loan financing.`
+  };
+  return map[d.roiStatus];
+}
+
+function generateRiskInsight(d) {
+  const map = {
+    Low:    `Your EduScore of <strong style="color:#34d399;">${d.eduScore}/10</strong> places you in the <strong>Low Risk</strong> category. Strong GPA (${d.gpa}), solid skill level (${d.skillLevel}/10), and a favourable cost ratio indicate you are a highly creditworthy student profile.`,
+    Medium: `EduScore <strong style="color:#fbbf24;">${d.eduScore}/10</strong> puts you in the <strong>Medium Risk</strong> band. There is room for improvement — particularly in bridging skills or reducing the effective course cost through grants. Lenders may require a co-borrower.`,
+    High:   `Your EduScore of <strong style="color:#f87171;">${d.eduScore}/10</strong> indicates <strong>High Risk</strong>. Either GPA, skill level, or the cost-salary imbalance is working against you. Immediate action is recommended before pursuing loan applications.`
+  };
+  return map[d.riskLevel];
+}
+
+function generateLoanInsight(d) {
+  if (d.loanMin === 0) {
+    return `Based on your current risk profile, taking a loan is <strong style="color:#f87171;">not advisable</strong>. Explore National Scholarship Portal, institutional fee waivers, or part-time income to bridge the cost gap before applying for any credit product.`;
+  }
+  return `You are eligible for a loan in the range of <strong>${fmt(d.loanMin)} – ${fmt(d.loanMax)}</strong>. Our verdict: <strong style="color:${d.loanColor};">${d.loanStatus}</strong>. ${d.emi > 0 ? `At an estimated EMI of <strong>${fmt(d.emi)}/month</strong>, ensure your first-year salary comfortably covers this before committing.` : ''}`;
+}
+
+function generateSuggestions(d) {
+  const tips = [];
+  if (d.gpa < 7)      tips.push('📚 Improving your GPA above 7.5 can significantly boost your EduScore and loan terms.');
+  if (d.skillLevel < 7) tips.push('💡 Invest 3–6 months in skill development (certifications, projects) before your loan application.');
+  if (d.costRatio > 2)  tips.push('🏷️ Negotiate course fees or explore institutions with similar outcomes at lower cost.');
+  if (d.roiStatus === 'Weak') tips.push('📈 Research salary trends in your field — target roles with faster growth trajectories.');
+  if (d.loanStatus.includes('Caution')) tips.push('🤝 Consider a co-borrower or guarantor to strengthen your loan application.');
+  if (d.emi > d.monthlySal * 0.4) tips.push('⚖️ EMI exceeds 40% of monthly salary — negotiate a longer tenure or seek a lower loan amount.');
+  if (tips.length === 0) tips.push('🌟 Excellent profile! Maintain your momentum — apply for merit-based scholarships to further reduce your borrowing cost.');
+  return tips.join('<br>');
+}
+
+// ── HELPER: Format INR ──
+function fmt(n) {
+  if (!n || n === 0) return '₹0';
+  if (n >= 100000)  return '₹' + (n/100000).toFixed(2) + 'L';
+  if (n >= 1000)    return '₹' + (n/1000).toFixed(1) + 'K';
+  return '₹' + Math.round(n);
+}
+
+// ── HELPER: Payback Pips ──
+function renderPaybackPips(years) {
+  const total = 10;
+  const filled = Math.min(Math.round(years), total);
+  let html = '';
+  for (let i = 1; i <= total; i++) {
+    html += `<div class="payback-pip ${i <= filled ? 'filled' : ''}" title="Year ${i}">${i <= filled ? i : ''}</div>`;
+  }
+  return html;
+}
+
+// ── HELPER: Score breakdown pill ──
+function scoreBreakdownPill(label, val, max) {
+  return `
+    <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:10px; padding:8px; text-align:center;">
+      <div style="font-size:9px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em;">${label}</div>
+      <div style="font-family:var(--font-display); font-size:16px; font-weight:700; color:var(--accent); margin-top:2px;">${val}</div>
+      <div style="font-size:9px; color:var(--text-dim);">/ ${max}</div>
+    </div>
+  `;
+}
+
+// ── HELPER: Animate number ──
+function animateNumber(id, from, to, duration) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    el.textContent = (from + (to - from) * ease).toFixed(1);
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+// ── HELPER: Delay ──
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ── LOADER ──
+let loaderInterval;
+function showLoader() {
+  const overlay = document.getElementById('loadingOverlay');
+  const text    = document.getElementById('loaderText');
+  overlay.classList.add('active');
+  let i = 0;
+  text.textContent = LOADER_MSGS[0];
+  loaderInterval = setInterval(() => {
+    i = (i + 1) % LOADER_MSGS.length;
+    text.textContent = LOADER_MSGS[i];
+  }, 450);
+}
+function hideLoader() {
+  clearInterval(loaderInterval);
+  document.getElementById('loadingOverlay').classList.remove('active');
+}
+</script>
+</body>
+</html>
